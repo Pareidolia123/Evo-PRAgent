@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvoAgent-Lite · PR Review Console</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #68738a;
+      --line: #e4e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef0ff;
+      --high: #b42318;
+      --high-bg: #fee4e2;
+      --medium: #b54708;
+      --medium-bg: #fef0c7;
+      --low: #175cd3;
+      --low-bg: #e0ecff;
+      --ok: #067647;
+      --ok-bg: #dcfae6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-size: 20px; font-weight: 750; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #d9dcff;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: #b7e6c9; }
+    .badge.off { background: #f2f4f7; color: var(--muted); border-color: var(--line); }
+    .layout {
+      max-width: 1420px;
+      margin: 22px auto 0;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(360px, 0.9fr) minmax(420px, 1.1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 24px rgba(20, 32, 64, 0.05);
+      padding: 18px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 15px; margin: 0; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .input-panel textarea {
+      width: 100%;
+      min-height: 330px;
+      resize: vertical;
+      border: 1px solid #cfd6e4;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fbfcfe;
+      color: #202b42;
+      font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none;
+    }
+    .input-panel textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+    .controls {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .controls label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      border: 1px solid #cfd6e4;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: white;
+    }
+    button {
+      border: 1px solid #cfd6e4;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: #aeb7c9; background: #f9faff; }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      grid-column: 1 / -1;
+      padding: 10px 14px;
+    }
+    button.primary:hover:not(:disabled) { background: #4338ca; border-color: #4338ca; }
+    button.small { padding: 4px 8px; font-size: 12px; }
+    .status { min-height: 22px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .status.error { color: var(--high); }
+    .status.ok { color: var(--ok); }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fbfcfe;
+      min-height: 70px;
+    }
+    .card .num { font-size: 24px; font-weight: 760; line-height: 1.2; }
+    .card .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card.high .num { color: var(--high); }
+    .card.medium .num { color: var(--medium); }
+    .card.low .num { color: var(--low); }
+    .section-title { font-size: 13px; font-weight: 700; margin: 16px 0 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .sev {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sev-high { background: var(--high-bg); color: var(--high); }
+    .sev-medium { background: var(--medium-bg); color: var(--medium); }
+    .sev-low { background: var(--low-bg); color: var(--low); }
+    .rule { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .location { color: var(--muted); font-size: 12px; }
+    .quote {
+      display: block;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 4px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: #f6f8fc;
+      border: 1px solid #e8ecf4;
+      font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #34405a;
+    }
+    .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+    details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    summary { cursor: pointer; font-size: 13px; font-weight: 650; }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f6f8fc;
+      border: 1px solid #e8ecf4;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 360px;
+      overflow: auto;
+    }
+    .rejection {
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 12px;
+    }
+    .rejection:last-child { border-bottom: 0; }
+    .rejection .reason { color: var(--high); font-weight: 600; }
+    .history-wrap { max-width: 1420px; margin: 18px auto 36px; padding: 0 24px; }
+    .history-list { display: grid; gap: 8px; }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfe;
+      font-size: 13px;
+    }
+    .history-main { min-width: 0; }
+    .history-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 650; }
+    .history-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 650; }
+    .pill.completed { background: var(--ok-bg); color: var(--ok); }
+    .pill.paused, .pill.paused_budget, .pill.running, .pill.interrupted { background: var(--medium-bg); color: var(--medium); }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding: 0 14px; }
+      .topbar { padding: 14px 16px; align-items: flex-start; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .history-wrap { padding: 0 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">EvoAgent-Lite</div>
+      <div class="subtitle">Self-evolving multi-agent PR review · local console</div>
+    </div>
+    <div class="badges">
+      <span id="engineBadge" class="badge">RuleModel online</span>
+      <span id="deepseekBadge" class="badge off">DeepSeek not configured</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <h2>Input Unified Diff</h2>
+        <button id="loadDemo" class="small">Load example</button>
+      </div>
+      <textarea id="diff" spellcheck="false" placeholder="Paste a git diff ..."></textarea>
+      <div class="controls">
+        <label>Model
+          <select id="model">
+            <option value="rule">RuleModel (offline, zero cost)</option>
+            <option value="deepseek">DeepSeek (API key required)</option>
+          </select>
+        </label>
+        <label>Budget (model calls)
+          <input id="budget" type="number" min="1" value="100">
+        </label>
+        <label>Tenant
+          <input id="tenant" type="text" value="web">
+        </label>
+        <label>Repo
+          <input id="repo" type="text" value="local">
+        </label>
+        <button id="runBtn" class="primary">Run review</button>
+      </div>
+      <div id="status" class="status"></div>
+      <div class="hint">Reviews persist to SQLite. When the budget runs out the run pauses; add budget to resume. The server never returns or displays API keys.</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Review result</h2>
+        <span id="runMeta" class="muted">Not run yet</span>
+      </div>
+      <div id="summaryCards" class="cards">
+        <div class="card"><div class="num">—</div><div class="label">Findings</div></div>
+        <div class="card high"><div class="num">—</div><div class="label">High severity</div></div>
+        <div class="card medium"><div class="num">—</div><div class="label">Medium severity</div></div>
+        <div class="card low"><div class="num">—</div><div class="label">Low severity</div></div>
+      </div>
+      <div id="policyLine" class="muted"></div>
+      <div id="findingsArea"><div class="empty">Run a review to see findings here.</div></div>
+      <details>
+        <summary>Markdown report</summary>
+        <pre id="markdown">—</pre>
+      </details>
+      <details>
+        <summary>Rejected by gate <span id="rejectCount" class="muted"></span></summary>
+        <div id="rejectionsArea"><div class="empty">None</div></div>
+      </details>
+    </section>
+  </main>
+
+  <section class="history-wrap">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Run history</h2>
+        <button id="refreshRuns" class="small">Refresh</button>
+      </div>
+      <div id="historyList" class="history-list"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const diffEl = $('diff');
+    const statusEl = $('status');
+    const runBtn = $('runBtn');
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, options);
+      const data = await response.json().catch(() => ({ error: 'The server returned a non-JSON response' }));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      return data;
+    }
+
+    function setStatus(text, kind = '') {
+      statusEl.textContent = text;
+      statusEl.className = `status ${kind}`;
+    }
+
+    function setBusy(busy, text = '') {
+      runBtn.disabled = busy;
+      runBtn.textContent = busy ? 'Running…' : 'Run review';
+      if (busy) setStatus(text);
+    }
+
+    async function loadHealth() {
+      try {
+        const data = await api('/api/health');
+        const configured = Boolean(data.deepseek_configured);
+        $('deepseekBadge').textContent = configured ? 'DeepSeek configured' : 'DeepSeek not configured';
+        $('deepseekBadge').className = `badge ${configured ? 'ok' : 'off'}`;
+        if (!configured) {
+          const option = document.querySelector('#model option[value="deepseek"]');
+          if (option) option.textContent = 'DeepSeek (set DEEPSEEK_API_KEY)';
+        } else {
+          $('model').value = 'deepseek';
+        }
+      } catch (error) {
+        setStatus(`Health check failed: ${error.message}`, 'error');
+      }
+    }
+
+    async function loadDemo() {
+      try {
+        const data = await api('/api/demo');
+        diffEl.value = data.diff || '';
+        setStatus(`Loaded example ${data.filename || ''}`);
+      } catch (error) {
+        setStatus(`Failed to load example: ${error.message}`, 'error');
+      }
+    }
+
+    function renderEmpty(report = null, data = null) {
+      $('policyLine').textContent = '';
+      $('markdown').textContent = '—';
+      $('rejectionsArea').innerHTML = '<div class="empty">None</div>';
+      $('rejectCount').textContent = '';
+      if (!report) {
+        $('findingsArea').innerHTML = '<div class="empty">The run has not completed or is paused.</div>';
+        $('summaryCards').innerHTML = [
+          ['—', 'Findings', ''], ['—', 'High severity', 'high'], ['—', 'Medium severity', 'medium'], ['—', 'Low severity', 'low']
+        ].map(([num, label, cls]) => `<div class="card ${cls}"><div class="num">${num}</div><div class="label">${label}</div></div>`).join('');
+        if (data) {
+          $('runMeta').textContent = `${data.run_id} · ${data.status} · ${data.used}/${data.budget} calls`;
+        }
+      }
+    }
+
+    function renderResult(data) {
+      const report = data.report;
+      $('runMeta').textContent = `${data.run_id} · ${data.status} · ${data.used}/${data.budget} calls`;
+      if (!report) {
+        renderEmpty(null, data);
+        setStatus(`Run paused at ${data.used}/${data.budget} model calls. Add budget in Run history to resume.`, '');
+        return;
+      }
+      const summary = report.summary || {};
+      const findings = report.findings || [];
+      const rejections = report.rejections || [];
+      $('summaryCards').innerHTML = [
+        [summary.total ?? findings.length, 'Findings', ''],
+        [summary.high ?? 0, 'High severity', 'high'],
+        [summary.medium ?? 0, 'Medium severity', 'medium'],
+        [summary.low ?? 0, 'Low severity', 'low']
+      ].map(([num, label, cls]) => `<div class="card ${cls}"><div class="num">${esc(num)}</div><div class="label">${label}</div></div>`).join('');
+
+      const policy = report.policy || {};
+      $('policyLine').textContent = `Policy rules: ${(policy.rules || []).join(', ') || '—'} · min confidence ${policy.min_confidence ?? '—'} · model ${report.model || '—'}`;
+
+      if (!findings.length) {
+        $('findingsArea').innerHTML = '<div class="empty">No findings.</div>';
+      } else {
+        $('findingsArea').innerHTML = `
+          <div class="section-title">Findings (${findings.length})</div>
+          <table>
+            <thead><tr><th>Severity</th><th>Rule / location</th><th>Issue</th><th>Evidence</th></tr></thead>
+            <tbody>
+              ${findings.map((f) => {
+                const ev = f.evidence || {};
+                const sev = String(f.severity || 'low').toLowerCase();
+                return `<tr>
+                  <td><span class="sev sev-${esc(sev)}">${esc(f.severity || 'low')}</span></td>
+                  <td><span class="rule">${esc(f.rule || '—')}</span><div class="location">${esc(f.path || '')}:${esc(f.line || '')}</div></td>
+                  <td>${esc(f.message || '')}<div class="muted">confidence ${esc(f.confidence ?? '—')} · ${esc(f.source || '')}</div></td>
+                  <td><span class="muted">${esc(ev.tool || '')} #${esc(String(ev.observation ?? ''))}</span><code class="quote">${esc(ev.quote || '')}</code></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      $('rejectCount').textContent = rejections.length ? `(${rejections.length})` : '';
+      if (!rejections.length) {
+        $('rejectionsArea').innerHTML = '<div class="empty">No rejected candidates.</div>';
+      } else {
+        $('rejectionsArea').innerHTML = rejections.slice(0, 80).map((r) => {
+          const f = r.finding || {};
+          return `<div class="rejection">
+            <div><span class="rule">${esc(f.rule || '—')}</span> <span class="muted">${esc(f.path || '')}:${esc(f.line || '')}</span> · <span class="reason">${esc(r.reason || '')}</span></div>
+            ${f.message ? `<div class="muted">${esc(f.message)}</div>` : ''}
+            ${f.evidence && f.evidence.quote ? `<code class="quote">${esc(f.evidence.quote)}</code>` : ''}
+          </div>`;
+        }).join('') + (rejections.length > 80 ? `<div class="muted">${rejections.length - 80} more not shown</div>` : '');
+      }
+      $('markdown').textContent = report.markdown || '—';
+    }
+
+    async function runReview() {
+      const diff = diffEl.value;
+      if (!diff.trim()) {
+        setStatus('Paste a unified diff first, or click "Load example".', 'error');
+        return;
+      }
+      const payload = {
+        diff,
+        model: $('model').value,
+        budget: Number($('budget').value || 100),
+        tenant: $('tenant').value.trim() || 'default',
+        repo: $('repo').value.trim() || 'local'
+      };
+      setBusy(true, 'Running multi-agent review…');
+      try {
+        const data = await api('/api/review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        renderResult(data);
+        if (data.status === 'completed') setStatus('Review completed.', 'ok');
+        await loadRuns();
+      } catch (error) {
+        setStatus(`Review failed: ${error.message}`, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function runRowHtml(run) {
+      const status = run.status || 'unknown';
+      const resume = status === 'paused' || status === 'paused_budget' || status === 'running' || status === 'interrupted'
+        ? `<button class="small resume" data-run="${esc(run.id)}">Resume</button>` : '';
+      return `<div class="history-row">
+        <div class="history-main">
+          <span class="history-id">${esc(run.id)}</span>
+          <span class="pill ${esc(status)}">${esc(status)}</span>
+          <span class="muted"> · ${esc(run.used)}/${esc(run.budget)} calls · ${esc(run.tenant)}/${esc(run.repo)} · ${esc(run.created_at)}</span>
+        </div>
+        <div class="history-actions">
+          <button class="small load" data-run="${esc(run.id)}">View</button>
+          ${resume}
+        </div>
+      </div>`;
+    }
+
+    async function loadRuns() {
+      try {
+        const data = await api('/api/runs?limit=20');
+        const runs = data.runs || [];
+        $('historyList').innerHTML = runs.length
+          ? runs.map(runRowHtml).join('')
+          : '<div class="empty">No runs yet.</div>';
+      } catch (error) {
+        $('historyList').innerHTML = `<div class="empty">Failed to load history: ${esc(error.message)}</div>`;
+      }
+    }
+
+    async function loadRun(runId) {
+      setStatus(`Loading ${runId}…`);
+      try {
+        const data = await api(`/api/run/${encodeURIComponent(runId)}`);
+        renderResult(data);
+        if (data.status !== 'completed') setStatus(`Run ${data.status}: ${data.used}/${data.budget} calls`, '');
+        else setStatus('Loaded the stored report.', 'ok');
+      } catch (error) {
+        setStatus(`Failed to load: ${error.message}`, 'error');
+      }
+    }
+
+    async function resumeRun(runId) {
+      const extra = window.prompt('How much extra budget (model calls)?', '20');
+      if (extra === null) return;
+      const extraBudget = Number(extra);
+      if (!Number.isFinite(extraBudget) || extraBudget <= 0) {
+        setStatus('Extra budget must be a positive integer.', 'error');
+        return;
+      }
+      setBusy(true, `Resuming ${runId}…`);
+      try {
+        const data = await api('/api/resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ run_id: runId, extra_budget: extraBudget })
+        });
+        renderResult(data);
+        setStatus(data.status === 'completed' ? 'Resume completed.' : 'Run is still paused.', data.status === 'completed' ? 'ok' : '');
+        await loadRuns();
+      } catch (error) {
+        setStatus(`Resume failed: ${error.message}`, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    $('runBtn').addEventListener('click', runReview);
+    $('loadDemo').addEventListener('click', loadDemo);
+    $('refreshRuns').addEventListener('click', loadRuns);
+    $('historyList').addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.classList.contains('load')) loadRun(button.dataset.run);
+      if (button.classList.contains('resume')) resumeRun(button.dataset.run);
+    });
+    loadHealth();
+    loadDemo();
+    loadRuns();
+  </script>
+</body>
+</html>

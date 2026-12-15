@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evoagent-lite"
+version = "0.2.0"
+description = "A compact, checkpointed multi-agent PR review runtime with layered context and replay-based policy/skill evolution"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+evoagent-lite = "evoagent_lite.interfaces.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["evoagent_lite*"]
+
+[tool.setuptools.package-data]
+evoagent_lite = ["interfaces/static/*.html"]

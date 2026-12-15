@@ -1,0 +1,29 @@
+diff --git a/app.py b/app.py
+new file mode 100644
+--- /dev/null
++++ b/app.py
+@@ -0,0 +1,4 @@
++import os
++def main():
++    API_KEY = "sk-demo-12345"
++    return eval(input())
+diff --git a/auth.py b/auth.py
+new file mode 100644
+--- /dev/null
++++ b/auth.py
+@@ -0,0 +1,5 @@
++def login(cursor, name):
++    try:
++        cursor.execute(f"SELECT * FROM users WHERE name = '{name}'")
++    except:
++        return None
+diff --git a/helpers.py b/helpers.py
+new file mode 100644
+--- /dev/null
++++ b/helpers.py
+@@ -0,0 +1,5 @@
++def collect(items=[]):
++    items.append(1)
++    return items
++def enabled(user):
++    return user == None

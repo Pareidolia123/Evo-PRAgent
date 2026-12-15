@@ -1,0 +1,191 @@
+{
+  "project": "EvoAgent-Lite",
+  "generated_for": "offline reproducibility; synthetic cases and deterministic rule model",
+  "recovery": {
+    "trials": 100,
+    "review_cases": 21,
+    "seed": 20261215,
+    "successes": 100,
+    "success_rate": 1.0,
+    "avg_normal_model_calls": 5.75,
+    "avg_model_calls_before_crash": 3.95,
+    "avg_final_used": 5.75,
+    "avg_repeated_model_calls": 0.0,
+    "avg_normal_input_tokens": 3522.72,
+    "avg_crash_prefix_input_tokens": 2260.26,
+    "avg_recovered_total_input_tokens": 3522.72,
+    "avg_from_scratch_total_input_tokens": 5782.98,
+    "avg_input_token_reduction_vs_from_scratch": 0.350278,
+    "aggregate_input_token_reduction_vs_from_scratch": 0.390847,
+    "note": "input tokens are estimated (chars/4) context payloads; crash after node/session persistence"
+  },
+  "collaboration": {
+    "review_cases": 21,
+    "single_clean": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.714286,
+      "f1": 0.833333
+    },
+    "single_noisy": {
+      "tp": 10,
+      "fp": 21,
+      "fn": 4,
+      "precision": 0.322581,
+      "recall": 0.714286,
+      "f1": 0.444444
+    },
+    "multi_noisy_with_gate": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.714286,
+      "f1": 0.833333
+    },
+    "noise_counts": {
+      "single_injected": 21,
+      "multi_injected": 42,
+      "gate_rejected": 42
+    },
+    "gate_stress": {
+      "valid_candidates": 100,
+      "valid_kept": 100,
+      "invalid_candidates": 100,
+      "invalid_rejected": 100,
+      "invalid_reasons": [
+        "confidence below policy floor",
+        "evidence quote not found in observation",
+        "line not present in diff",
+        "missing evidence quote",
+        "path not present in batch"
+      ]
+    },
+    "note": "single-agent baseline = one BoundedRole worker, no Critic/FindingGate; noisy model injects one unsupported candidate per worker final"
+  },
+  "context": {
+    "cases": 8,
+    "diff_shape": "3 files x 80 added lines per case",
+    "full_config": {
+      "context_chars": 200000,
+      "observation_window": 100,
+      "max_batch_lines": 2000
+    },
+    "compact_config": {
+      "context_chars": 6000,
+      "observation_window": 2,
+      "max_batch_lines": 2000
+    },
+    "avg_full_input_tokens": 71363.0,
+    "avg_compact_input_tokens": 31421.0,
+    "avg_model_calls_full": 8.0,
+    "avg_model_calls_compact": 8.0,
+    "input_token_reduction": 0.559702,
+    "same_findings_cases": 8,
+    "same_findings_rate": 1.0,
+    "context_index_roundtrip_cases": 8
+  },
+  "evolution": {
+    "validation_cases": 12,
+    "holdout_cases": 11,
+    "validation_contains_bad_fix": 1,
+    "holdout_contains_bad_fix": 1,
+    "candidates": [
+      {
+        "name": "auto",
+        "status": "rejected",
+        "decision": "rejected",
+        "validation": {
+          "baseline_f1": 0.875,
+          "candidate_f1": 0.947368,
+          "passed": true
+        },
+        "holdout": {
+          "executed": true,
+          "baseline_f1": 0.75,
+          "candidate_f1": 0.714286,
+          "passed": false
+        }
+      },
+      {
+        "name": "narrowed",
+        "status": "validated",
+        "decision": "validated",
+        "validation": {
+          "baseline_f1": 0.875,
+          "candidate_f1": 0.941176,
+          "passed": true
+        },
+        "holdout": {
+          "executed": true,
+          "baseline_f1": 0.75,
+          "candidate_f1": 1.0,
+          "passed": true
+        }
+      },
+      {
+        "name": "prompt",
+        "status": "rejected",
+        "decision": "rejected",
+        "validation": {
+          "baseline_f1": 0.875,
+          "candidate_f1": 0.875,
+          "passed": false
+        },
+        "holdout": {
+          "executed": false,
+          "baseline_f1": null,
+          "candidate_f1": null,
+          "passed": false
+        }
+      },
+      {
+        "name": "skill",
+        "status": "validated",
+        "decision": "validated",
+        "validation": {
+          "baseline_f1": 0.875,
+          "candidate_f1": 0.875,
+          "passed": true
+        },
+        "holdout": {
+          "executed": true,
+          "baseline_f1": 0.75,
+          "candidate_f1": 0.75,
+          "passed": true
+        }
+      }
+    ],
+    "skill_bad_fix_result": {
+      "cases": 1,
+      "checked": 1,
+      "rejected": 1,
+      "accepted": 0,
+      "results": [
+        {
+          "case": "h11-bad-except-fix",
+          "checked": true,
+          "accepted": false,
+          "rejected": true,
+          "steps": [
+            {
+              "step": "compile:python",
+              "passed": true,
+              "detail": "fix compiles"
+            },
+            {
+              "step": "rescan:enabled",
+              "passed": false,
+              "detail": "fix still triggers enabled rules: COR001@loader.py:4"
+            }
+          ],
+          "reason": "fix still triggers enabled rules: COR001@loader.py:4"
+        }
+      ]
+    },
+    "one_round_seconds": 0.0276,
+    "note": "local SQLite and synthetic replay cases; decisions are deterministic"
+  }
+}
