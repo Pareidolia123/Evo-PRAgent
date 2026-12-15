@@ -15,32 +15,7 @@ EvoAgent-Lite keeps the interesting parts of an agent system — durable executi
 
 ## Architecture
 
-```text
-Unified diff
-    │
-    ▼
-parse diff ──> lossless batches
-    │
-    ▼
-Lead: plan + delegate
-    │
-    ├── Security worker:      scan_patterns / read_context / read_diff / read_ref
-    └── Correctness worker:   same bounded tool loop
-    │
-    ▼
-Critic (independent keep/drop)
-    │
-    ▼
-FindingGate: confidence + diff position + observation citation + tool evidence
-    │
-    ▼
-merge → report → tenant/repository-scoped memory
-
-Cross-cutting runtime: node checkpoints, session checkpoints, tool-result index,
-                       context index, budget ledger, repository snapshot
-
-Offline evolution: ReplayCases (Validation) → candidate freeze → Holdout → release / rollback
-```
+![EvoAgent-Lite execution map](docs/assets/architecture.svg)
 
 The five core mechanisms are described in [Architecture](docs/architecture.md). The CLI, HTTP API, model providers, and storage tables are documented in [Interfaces](docs/interfaces.md). Benchmark setup and exact numbers are in [Benchmarks](docs/benchmarks.md).
 
@@ -93,6 +68,19 @@ python3 benchmarks/run_benchmarks.py
 ```
 
 `pip install -e .` installs the `evoagent-lite` command, which is equivalent to `python3 -m evoagent_lite`.
+
+## Local console
+
+The single-page console runs the same review pipeline against SQLite. It can switch between the deterministic `RuleModel` and an OpenAI-compatible endpoint.
+
+![Completed multi-agent review in the local console](docs/assets/review-result.png)
+
+<p align="center">
+  <img src="docs/assets/console.png" width="49%" alt="Console at launch" />
+  <img src="docs/assets/paused-run.png" width="49%" alt="Budget-paused run with checkpoint recovery" />
+</p>
+
+Screenshots use the offline `RuleModel` and the bundled demo diff; no API key was set.
 
 ## Real-model mode
 
